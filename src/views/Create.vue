@@ -12,6 +12,8 @@
 </template>
 
 <script>
+import { mapActions, mapGetters } from 'vuex/dist/vuex.cjs.js';
+
 export default {
     data() {
         return {
@@ -22,8 +24,9 @@ export default {
         }
     },
     methods: {
+        ...mapActions(['addJob']),
         save() {
-            let jobs = JSON.parse(localStorage.getItem('jobs'))
+            let jobs = this.getJobs;
             if(jobs) {
                 this.id = jobs.length + 1
             }
@@ -33,13 +36,12 @@ export default {
                 description: this.description,
                 done: this.done
             }
-            if(!jobs) {
-                jobs = []
-            }
-            jobs.push(job)
-            localStorage.setItem('jobs', JSON.stringify(jobs))
+            this.addJob(job)
             this.$router.push('/')
         }
+    },
+    computed: {
+        ...mapGetters(['getJobs'])
     }
 }
 </script>

@@ -12,6 +12,8 @@
 </template>
 
 <script>
+import { mapActions, mapGetters } from 'vuex/dist/vuex.cjs.js';
+
 export default {
     props: {
         id: {type: Number, required: true}
@@ -24,26 +26,26 @@ export default {
         }
     },
     methods: {
+        ...mapActions(['editJob']),
         display() {
-            let jobs = JSON.parse(localStorage.getItem('jobs'))
-            let job = jobs.find(item => item.id == this.id)
+           let job = this.getJobById(this.id)
             this.name = job.name
             this.description = job.description
             this.done = job.done
         },
         save() {
-            let jobs = JSON.parse(localStorage.getItem('jobs'))
-            jobs = jobs.filter(item => item.id != this.id)
             let job = {
                 id: this.id,
                 name: this.name,
                 description: this.description,
                 done: this.done
             }
-            jobs.push(job)
-            localStorage.setItem('jobs', JSON.stringify(jobs))
+            this.editJob(job)
             this.$router.push('/')
         }
+    },
+    computed: {
+        ...mapGetters(['getJobById'])
     },
     mounted() {
         this.display()

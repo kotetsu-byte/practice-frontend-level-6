@@ -18,7 +18,7 @@
                 <td><input type="checkbox" :checked="item.done" @change="toggleDone(item)"> {{ isDone(item) }}</td>
                 <td><button @click="details(item.id)">Детали</button></td>
                 <td><button @click="edit(item.id)">Изменить</button></td>
-                <td><button @click="del(item.id)">Удалить</button></td>
+                <td><button @click="del(item)">Удалить</button></td>
             </tr>
         </table><br>
         <button @click="create()" class="create-btn">Создать</button>
@@ -26,6 +26,8 @@
 </template>
 
 <script>
+import { mapGetters, mapActions } from 'vuex/dist/vuex.cjs.js';
+
 export default {
     name: 'Home',
     data() {
@@ -34,8 +36,9 @@ export default {
         }
     },
     methods: {
+        ...mapActions(['deleteJob', 'toggle']),
         display() {
-            this.jobs = JSON.parse(localStorage.getItem('jobs'))
+            this.jobs = this.getJobs;
         },
         create() {
             this.$router.push('/create')
@@ -46,17 +49,13 @@ export default {
         edit(id) {
             this.$router.push(`/edit/${id}`)
         },
-        del(id) {
+        del(item) {
             if(confirm('Удалить дело?')) {
-                this.jobs = this.jobs.filter(item => item.id !== id)
-                localStorage.setItem('jobs', JSON.stringify(this.jobs))
+                this.deleteJob(item);
             }
         },
         toggleDone(item) {
-            item.done = !item.done
-            this.jobs = this.jobs.filter(item => item.id != this.id)
-            console.log(this.jobs)
-            localStorage.setItem('jobs', JSON.stringify(this.jobs))
+            this.toggle(item)
         },
         isDone(item) {
             if(item.done === true) {
@@ -65,6 +64,9 @@ export default {
                 return "Не выполнено"
             }
         }
+    },
+    computed: {
+        ...mapGetters(['getJobs'])
     },
     mounted() {
         this.display();

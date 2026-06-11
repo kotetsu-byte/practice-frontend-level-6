@@ -25,6 +25,8 @@
 </template>
 
 <script>
+import { mapGetters } from 'vuex/dist/vuex.cjs.js';
+
 export default {
     props: {
         id: {type: Number, required: true}
@@ -38,8 +40,7 @@ export default {
     },
     methods: {
         display() {
-            let jobs = JSON.parse(localStorage.getItem('jobs'))
-            let job = jobs.find(item => item.id == this.id)
+            let job = this.getJobById(this.id)
             this.name = job.name
             this.description = job.description
             this.done = job.done
@@ -54,6 +55,9 @@ export default {
         back() {
             this.$router.push('/')
         }
+    },
+    computed: {
+        ...mapGetters(['getJobById'])
     },
     mounted() {
         this.display();
